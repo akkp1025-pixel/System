@@ -1,0 +1,14 @@
+{
+  "name": "JEE Ascension System",
+  "short_name": "JEE System",
+  "description": "Solo Leveling style JEE Advanced preparation tracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060810",
+  "theme_color": "#00e5ff",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "categories": ["education", "productivity"]
+}

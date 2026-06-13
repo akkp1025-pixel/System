@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JEE System">
+<meta name="theme-color" content="#00e5ff">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>JEE Ascension System</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<!-- EmailJS — loaded async, initialized after DOM ready -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#060810;--bg2:#0a0f1a;--bg3:#0d1525;--cyan:#00e5ff;--cyan2:#00b4d8;--cyan3:#0077b6;--red:#ff2244;--gold:#ffd700;--gold2:#ffaa00;--green:#00ff88;--purple:#aa44ff;--text:#c8d8f0;--text2:#7a9bc0;--border:#1a2a4a;--border2:#0a4060;--safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px)}
+html,body{min-height:100vh;min-height:-webkit-fill-available;background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.gbg{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(0,229,255,.03)1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.03)1px,transparent 1px);background-size:40px 40px}
+.app{position:relative;z-index:2;max-width:600px;margin:0 auto;padding-bottom:calc(60px + var(--safe-bot))}
+/* HEADER */
+.hdr{background:rgba(6,8,16,.97);border-bottom:1px solid var(--cyan3);padding:calc(10px + var(--safe-top)) 14px 10px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+.logo{font-family:'Orbitron',monospace;font-size:11px;color:var(--cyan);letter-spacing:2px;line-height:1.3}
+.logo span{color:var(--text2);font-size:8px;display:block;font-family:'Share Tech Mono',monospace}
+.hbadges{display:flex;gap:4px}
+.hb{padding:3px 8px;border-radius:4px;text-align:center;border:1px solid var(--cyan3);background:rgba(0,229,255,.05)}
+.hb .l{font-size:7px;color:var(--text2);letter-spacing:1px}
+.hb .v{font-family:'Orbitron',monospace;font-size:11px;font-weight:700}
+.db{border-color:rgba(255,34,68,.4);background:rgba(255,34,68,.05)}
+.db .v{color:var(--red)}
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:600px;background:rgba(10,15,26,.97);border-top:1px solid var(--border);display:flex;padding-bottom:var(--safe-bot);z-index:100;backdrop-filter:blur(10px)}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px 6px;cursor:pointer;border:none;background:none;color:var(--text2);transition:all .2s;font-family:'Rajdhani',sans-serif}
+.bni.on{color:var(--cyan)}
+.bni .icon{font-size:18px;margin-bottom:2px}
+.bni .label{font-size:8px;letter-spacing:1px;font-weight:600}
+.scr{padding:10px 12px;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px}
+.card.gl{border-color:var(--cyan3)}
+.card.red{border-color:rgba(255,34,68,.5);background:rgba(40,0,0,.3)}
+.ct{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;color:var(--cyan2);margin-bottom:10px;text-transform:uppercase;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ct::before{content:'';width:3px;height:12px;background:var(--cyan2);border-radius:2px;flex-shrink:0}
+/* BUTTONS */
+.btn{padding:8px 14px;border-radius:6px;border:1px solid;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;letter-spacing:1px;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.97)}
+.bc{background:rgba(0,229,255,.1);border-color:var(--cyan2);color:var(--cyan)}
+.br{background:rgba(255,34,68,.1);border-color:#cc0022;color:var(--red)}
+.bg{background:rgba(255,215,0,.1);border-color:var(--gold2);color:var(--gold)}
+.bgr{background:rgba(0,255,136,.1);border-color:#00cc66;color:var(--green)}
+.bs{padding:5px 9px;font-size:10px}
+.bf{width:100%}
+/* BADGES */
+.bdg{display:inline-block;padding:2px 6px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px}
+.b-c{background:rgba(0,229,255,.12);color:var(--cyan);border:1px solid rgba(0,229,255,.3)}
+.b-r{background:rgba(255,34,68,.12);color:var(--red);border:1px solid rgba(255,34,68,.3)}
+.b-g{background:rgba(255,215,0,.12);color:var(--gold);border:1px solid rgba(255,215,0,.3)}
+.b-gr{background:rgba(0,255,136,.12);color:var(--green);border:1px solid rgba(0,255,136,.3)}
+.chip{display:inline-block;padding:2px 6px;border-radius:3px;font-size:8px;font-family:'Share Tech Mono',monospace;margin:1px;border:1px solid}
+.chip.ongoing{background:rgba(0,229,255,.1);color:var(--cyan);border-color:var(--cyan3)}
+.chip.revision{background:rgba(255,215,0,.1);color:var(--gold);border-color:var(--gold2)}
+.chip.upcoming{background:rgba(255,255,255,.04);color:var(--text2);border-color:var(--border)}
+.chip.done{background:rgba(0,255,136,.1);color:var(--green);border-color:#00cc66}
+.chip.weak{background:rgba(255,34,68,.1);color:var(--red);border-color:#cc0022}
+/* STAT */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.si{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:6px;padding:8px}
+.pbar{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-top:3px}
+.pfill{height:100%;border-radius:2px;transition:width .5s}
+/* QUEST */
+.qi{border-radius:8px;padding:12px;margin-bottom:8px;position:relative;overflow:hidden;border:1px solid var(--border)}
+.qi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px}
+.qi.study::before{background:var(--cyan)}
+.qi.physical::before{background:var(--green)}
+.qi.recovery::before{background:var(--purple)}
+.qi.boss::before{background:var(--gold)}
+/* OVERLAYS */
+.ov{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:16px}
+.ov.show{opacity:1;pointer-events:all}
+.ov.pz{background:rgba(70,0,0,.97)}
+.ov.cw{background:rgba(80,0,0,.97)}
+.ov.vm{background:rgba(0,0,0,.9)}
+.ov.lvo{background:rgba(0,0,0,.92)}
+.vbox{background:var(--bg2);border:1px solid var(--cyan3);border-radius:12px;padding:20px;max-width:440px;width:100%}
+@keyframes gl{0%,100%{text-shadow:none}50%{text-shadow:3px 0 #cc0022,-3px 0 var(--cyan3)}}
+@keyframes pc{0%,100%{box-shadow:0 0 0 0 rgba(0,229,255,.4)}50%{box-shadow:0 0 0 8px rgba(0,229,255,0)}}
+/* AI CHAT */
+.ai-chat{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding:4px}
+.ai-msg{padding:10px 12px;border-radius:8px;font-size:12px;line-height:1.6;max-width:90%}
+.ai-msg.sys{background:rgba(0,229,255,.07);border:1px solid var(--border2);align-self:flex-start;border-radius:4px 12px 12px 12px}
+.ai-msg.user{background:rgba(170,68,255,.1);border:1px solid rgba(170,68,255,.2);align-self:flex-end;border-radius:12px 4px 12px 12px}
+.thinking{display:inline-flex;gap:4px;align-items:center}
+.thinking span{width:6px;height:6px;background:var(--cyan2);border-radius:50%;animation:th .8s infinite}
+.thinking span:nth-child(2){animation-delay:.15s}
+.thinking span:nth-child(3){animation-delay:.3s}
+@keyframes th{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
+/* FORMS */
+.fi{width:100%;padding:10px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:13px;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--cyan3)}
+.fi::placeholder{color:var(--text2)}
+.fl{font-size:10px;color:var(--text2);letter-spacing:1px;margin-bottom:4px;display:block;font-weight:600}
+.fg{margin-bottom:12px}
+/* AVATAR */
+.avatar-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.av{font-size:26px;padding:8px;border:2px solid var(--border);border-radius:8px;cursor:pointer;text-align:center;transition:all .2s}
+.av.sel{border-color:var(--cyan);background:rgba(0,229,255,.1)}
+/* ONBOARD */
+.os{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.dots{display:flex;gap:5px;justify-content:center;margin-bottom:16px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border);transition:all .3s}
+.dot.on{background:var(--cyan);width:18px;border-radius:4px}
+.dot.dn{background:var(--cyan3)}
+/* NOTIF */
+.notif{position:fixed;top:calc(60px + var(--safe-top));right:10px;z-index:999;background:var(--bg2);border:1px solid var(--cyan3);border-radius:8px;padding:8px 12px;max-width:260px;transform:translateX(120%);transition:transform .3s;box-shadow:0 4px 20px rgba(0,229,255,.15)}
+.notif.show{transform:translateX(0)}
+/* MISC */
+.qop{padding:9px 11px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:11px;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.qop.sel{border-color:var(--cyan2);background:rgba(0,229,255,.1);color:var(--cyan)}
+.qop.cor{border-color:var(--green);background:rgba(0,255,136,.1);color:var(--green)}
+.qop.wrg{border-color:var(--red);background:rgba(255,34,68,.1);color:var(--red)}
+.ec{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.cb2{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;border:1px solid var(--border2);background:rgba(0,229,255,.08);color:var(--cyan);font-weight:700;flex-shrink:0}
+.le{padding:6px 8px;border-left:2px solid var(--border2);margin-bottom:4px;border-radius:0 4px 4px 0}
+.le.success{border-left-color:var(--green)}.le.danger{border-left-color:var(--red)}.le.info{border-left-color:var(--cyan2)}.le.warn{border-left-color:var(--gold2)}
+.install-banner{background:linear-gradient(135deg,rgba(0,40,80,.8),rgba(0,60,40,.8));border:1px solid var(--cyan3);border-radius:8px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+select.fi2{background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-size:9px;border-radius:4px;padding:2px 4px;outline:none}
+</style>
+</head>
+<body>
+<div class="gbg"></div>
+<div id="app" class="app"></div>
+<div class="notif" id="notif">
+  <div style="font-family:'Orbitron',monospace;font-size:9px;color:var(--cyan);letter-spacing:2px;margin-bottom:2px" id="nt"></div>
+  <div style="color:var(--text);font-size:11px" id="nb"></div>
+</div>
+<div class="ov lvo" id="lvo">
+  <div style="text-align:center;animation:fi .5s cubic-bezier(.34,1.56,.64,1)">
+    <div style="font-family:'Orbitron',monospace;font-size:20px;color:var(--gold);font-weight:900;letter-spacing:3px">⚡ LEVEL UP ⚡</div>
+    <div style="font-family:'Orbitron',monospace;font-size:56px;color:#fff;font-weight:900;line-height:1;margin:8px 0" id="lvn">1</div>
+    <div style="font-size:13px;color:var(--cyan);letter-spacing:2px">POWER INCREASED</div>
+    <div style="font-size:10px;color:var(--text2);margin-top:5px">+5 Stat Points · +1 Skill Point</div>
+    <button class="btn bc" style="margin-top:14px" onclick="document.getElementById('lvo').classList.remove('show')">CONTINUE</button>
+  </div>
+</div>
+<div class="ov pz" id="pz">
+  <div style="font-family:'Orbitron',monospace;font-size:14px;color:var(--red);letter-spacing:3px;text-align:center;animation:gl 2s infinite;margin-bottom:6px">⚠ PENALTY PROTOCOL ⚠</div>
+  <div style="font-family:'Share Tech Mono',monospace;font-size:38px;color:#fff;margin:10px 0;text-align:center" id="ptm">03:00:00</div>
+  <div style="font-size:12px;color:#ff8888;text-align:center;max-width:340px;line-height:1.6;margin-bottom:14px" id="pd"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+    <button class="btn br" onclick="acceptPen()">ACCEPT</button>
+    <button class="btn bg" id="escbtn" onclick="useEsc()">USE KEY OF ESCAPE</button>
+  </div>
+</div>
+<div class="ov cw" id="cw">
+  <div style="font-family:'Orbitron',monospace;font-size:16px;color:var(--red);letter-spacing:3px;text-align:center;animation:gl 2s infinite;margin-bottom:10px">⚠ CHEATING DETECTED ⚠</div>
+  <div style="font-size:12px;color:#ff8888;text-align:center;max-width:360px;line-height:1.7;margin-bottom:14px" id="cwm"></div>
+  <button class="btn br" onclick="document.getElementById('cw').classList.remove('show');render()">ACCEPT CONSEQUENCE</button>
+</div>
+<div class="ov vm" id="vm">
+  <div class="vbox">
+    <div style="font-family:'Orbitron',monospace;font-size:10px;color:var(--cyan);letter-spacing:2px;margin-bottom:8px">⚡ VERIFICATION</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:10px">Prove genuine completion or cheat flag applied.</div>
+    <div id="vqt" style="font-size:13px;color:var(--text);margin-bottom:10px;padding:10px;background:rgba(0,229,255,.05);border-radius:6px;border:1px solid var(--border2)"></div>
+    <div id="vop"></div>
+    <div style="display:flex;gap:6px;margin-top:12px">
+      <button class="btn bgr bf" onclick="submitV()">SUBMIT</button>
+      <button class="btn br" onclick="cancelV()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══ EMAILJS SETUP ═════════════════════════════════════════════
+// EmailJS — works directly from browser, no backend needed
+// YOU NEED TO: 
+//   1. Go to emailjs.com → sign up free
+//   2. Add Email Service (Gmail) → get Service ID
+//   3. Create Template → get Template ID  
+//   4. Get your Public Key
+// Then replace these values:
+const EMAILJS_SERVICE = 'service_qu3la1n';   // e.g. 'service_abc123'
+const EMAILJS_TEMPLATE = 'template_0crh806'; // e.g. 'template_xyz456'
+const EMAILJS_KEY = 'e2tEMalGyQKy9heDG';       // e.g. 'user_abcdefgh'
+const TO_EMAIL = 'akkp1025@gmail.com';
+
+// EmailJS template should have these variables:
+// {{to_email}}, {{subject}}, {{message}}, {{player_name}}, {{air}}, {{level}}
+
+let ejsReady = false;
+function initEmailJS() {
+  if (typeof emailjs !== 'undefined') {
+    try {
+      emailjs.init({ publicKey: EMAILJS_KEY });
+      ejsReady = true;
+    } catch(e) { setTimeout(initEmailJS, 800); }
+  } else {
+    setTimeout(initEmailJS, 500);
+  }
+}
+
+async function sendMail(subject, body) {
+  // Save to local log regardless
+  addLog('Email queued: ' + subject, 'info');
+  
+  // Try EmailJS
+  if (ejsReady && EMAILJS_KEY !== 'YOUR_PUBLIC_KEY') {
+    try {
+      await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+        to_email: S.email || TO_EMAIL,
+        subject: '[JEE SYSTEM] ' + subject,
+        player_name: S.name || 'Player',
+        air: (S.vAIR || calcAIR()).toLocaleString(),
+        level: S.level,
+        message: body + '\n\n─────────────────\nAuto-sent | ' + new Date().toLocaleString()
+      });
+      addLog('Email sent: ' + subject, 'success');
+      return;
+    } catch(e) {
+      addLog('EmailJS error: ' + e.text, 'warn');
+    }
+  }
+  
+  // Fallback: store in pending emails queue (shown in app)
+  if (!S.pendingEmails) S.pendingEmails = [];
+  S.pendingEmails.push({ subject, body, time: new Date().toLocaleString() });
+  if (S.pendingEmails.length > 20) S.pendingEmails = S.pendingEmails.slice(-20);
+  save();
+}
+
+// ═══ PWA INSTALL ════════════════════════════════════════════════
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+  if (window._appRendered) render();
+});
+function installApp() {
+  if (installPrompt) {
+    installPrompt.prompt();
+    installPrompt.userChoice.then(r => {
+      if (r.outcome === 'accepted') { installPrompt = null; notify('INSTALLED', 'App installed! Open from home screen.'); }
+    });
+  }
+}
+
+// ═══ SERVICE WORKER ═════════════════════════════════════════════
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('./sw.js').then(reg => {
+    console.log('SW registered');
+    // Background sync
+    if ('sync' in reg) reg.sync.register('auto-check').catch(() => {});
+  });
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data && e.data.type === 'RUN_AUTO') runAuto();
+  });
+}
+
+// ═══ BROWSER NOTIFICATIONS ══════════════════════════════════════
+async function requestNotifPerms() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    const p = await Notification.requestPermission();
+    if (p === 'granted') notify('NOTIFICATIONS', 'System alerts enabled!');
+  }
+}
+function pushNotif(title, body) {
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification('⚡ ' + title, { body, icon: './icon.svg', badge: './icon.svg' });
+  }
+  notify(title, body);
+}
+
+// ═══ DATA PERSISTENCE ═══════════════════════════════════════════
+const SK = 'jee_sys_v4_pwa';
+const AVATARS = ['⚔','🔥','💎','⚡','🌙','🦅','🐉','🧠','🚀','☄️','🛡','💀'];
+
+const DEF_CHAPS = {
+  Physics:[
+    {n:'Kinematics',cl:11,s:'revision',weak:false},{n:"Newton's Laws",cl:11,s:'revision',weak:false},
+    {n:'Work Energy Power',cl:11,s:'revision',weak:false},{n:'Rotational Motion',cl:11,s:'revision',weak:false},
+    {n:'Gravitation',cl:11,s:'revision',weak:false},{n:'Thermodynamics + KTG',cl:11,s:'revision',weak:false},
+    {n:'Waves + SHM',cl:11,s:'revision',weak:false},{n:'Electrostatics',cl:12,s:'done',weak:false},
+    {n:'Current Electricity',cl:12,s:'done',weak:false},{n:'Capacitance',cl:12,s:'ongoing',weak:false},
+    {n:'Magnetism',cl:12,s:'upcoming',weak:false},{n:'EMI + AC',cl:12,s:'upcoming',weak:false},
+    {n:'Ray Optics',cl:12,s:'upcoming',weak:false},{n:'Wave Optics',cl:12,s:'upcoming',weak:false},
+    {n:'Modern Physics',cl:12,s:'upcoming',weak:false},{n:'Semiconductors',cl:12,s:'upcoming',weak:false}],
+  Math:[
+    {n:'Quadratic Equations',cl:11,s:'revision',weak:false},{n:'P&C',cl:11,s:'revision',weak:false},
+    {n:'Binomial Theorem',cl:11,s:'revision',weak:false},{n:'Trigonometry',cl:11,s:'revision',weak:false},
+    {n:'Inverse Trig (ITF)',cl:11,s:'done',weak:false},{n:'Straight Lines',cl:11,s:'revision',weak:false},
+    {n:'Circles',cl:11,s:'revision',weak:false},{n:'Conics',cl:11,s:'revision',weak:true},
+    {n:'Sequences & Series',cl:11,s:'revision',weak:false},{n:'Complex Numbers',cl:11,s:'revision',weak:false},
+    {n:'Limits',cl:12,s:'done',weak:false},{n:'Continuity & Differentiability',cl:12,s:'ongoing',weak:false},
+    {n:'Methods of Differentiation',cl:12,s:'ongoing',weak:false},{n:'Application of Derivatives',cl:12,s:'upcoming',weak:false},
+    {n:'Indefinite Integration',cl:12,s:'upcoming',weak:false},{n:'Definite Integration',cl:12,s:'upcoming',weak:false},
+    {n:'Matrices & Determinants',cl:12,s:'upcoming',weak:false},{n:'Vectors & 3D',cl:12,s:'upcoming',weak:false},
+    {n:'Probability',cl:12,s:'upcoming',weak:false}],
+  Chemistry:[
+    {n:'Mole Concept',cl:11,s:'revision',weak:false},{n:'Atomic Structure',cl:11,s:'revision',weak:false},
+    {n:'Chemical Bonding',cl:11,s:'revision',weak:false},{n:'Thermodynamics Chem',cl:11,s:'revision',weak:false},
+    {n:'Equilibrium',cl:11,s:'revision',weak:false},{n:'Organic Basics',cl:11,s:'revision',weak:false},
+    {n:'Hydrocarbons',cl:11,s:'revision',weak:false},{n:'Chemical Kinetics',cl:12,s:'done',weak:false},
+    {n:'Solutions',cl:12,s:'done',weak:false},{n:'Alkyl & Aryl Halides',cl:12,s:'done',weak:false},
+    {n:'Alcohols, Phenols & Ethers',cl:12,s:'ongoing',weak:false},{n:'Electrochemistry',cl:12,s:'upcoming',weak:false},
+    {n:'Aldehydes & Ketones',cl:12,s:'upcoming',weak:false},{n:'Carboxylic Acids',cl:12,s:'upcoming',weak:false},
+    {n:'Amines',cl:12,s:'upcoming',weak:false},{n:'Coordination Compounds',cl:12,s:'upcoming',weak:false},
+    {n:'p-Block 12th',cl:12,s:'upcoming',weak:false},{n:'d & f Block',cl:12,s:'upcoming',weak:false}]
+};
+
+const QB={
+  'Capacitance':[{q:'Energy stored in capacitor C charged to V:',o:['½CV²','CV²','CV','2CV²'],a:0},{q:'Two capacitors C in series. Net:',o:['C/2','2C','C','C²'],a:0},{q:'Dielectric K inserted. New C:',o:['KC₀','C₀/K','C₀+K','C₀'],a:0}],
+  'Continuity & Differentiability':[{q:'f(x)=|x| at x=0:',o:['Continuous, not differentiable','Both','Differentiable only','Neither'],a:0},{q:'d/dx[sin(x²)]=?',o:['2x·cos(x²)','cos(x²)','2x·sin(x²)','cos(2x)'],a:0}],
+  'Methods of Differentiation':[{q:'d/dx[xˣ]=?',o:['xˣ(1+ln x)','xˣ·ln x','x·xˣ⁻¹','xˣ/x'],a:0},{q:'y=sin⁻¹x → dy/dx=?',o:['1/√(1-x²)','1/(1+x²)','-1/√(1-x²)','√(1-x²)'],a:0}],
+  'Alcohols, Phenols & Ethers':[{q:'Lucas test uses:',o:['ZnCl₂/conc.HCl','HNO₃','H₂SO₄','NaOH'],a:0},{q:'Williamson synthesis gives:',o:['Ethers','Alcohols','Aldehydes','Esters'],a:0},{q:'Reactivity with HX:',o:['3°>2°>1°','1°>2°>3°','Equal','2°>3°>1°'],a:0}],
+  'Rotational Motion':[{q:'MOI solid sphere about diameter:',o:['2/5 mr²','2/3 mr²','mr²','1/2 mr²'],a:0},{q:'Angular momentum L=?',o:['Iω','mω','I/ω','ωr'],a:0}],
+  'Electrostatics':[{q:'E inside conductor:',o:['Zero','Maximum','Uniform','E₀'],a:0},{q:'Coulombs law F=?',o:['kq₁q₂/r²','kq₁q₂/r','kq₁/r²','q₁q₂r'],a:0}],
+  'Conics':[{q:'Eccentricity of ellipse (a>b):',o:['√(1-b²/a²)','√(1+b²/a²)','b/a','a/b'],a:0},{q:'Focus of y²=4ax:',o:['(a,0)','(0,a)','(-a,0)','(4a,0)'],a:0}],
+  'Limits':[{q:'lim(x→0) sin(x)/x=?',o:['1','0','∞','undefined'],a:0},{q:'lim(x→0)(1+x)^(1/x)=?',o:['e','1','0','∞'],a:0}],
+  'Mole Concept':[{q:'Moles in 44g CO₂:',o:['1 mol','2 mol','0.5 mol','44 mol'],a:0},{q:'Normality=?',o:['n-factor×Molarity','Molarity/n','Moles/Vol','Mass/Vol'],a:0}],
+  'Chemical Bonding':[{q:'Bond angle in H₂O:',o:['104.5°','109.5°','120°','90°'],a:0},{q:'Hybridisation in SF₆:',o:['sp³d²','sp³d','sp³','sp²'],a:0}],
+  'Trigonometry':[{q:'sin(A+B)=?',o:['sinA·cosB+cosA·sinB','sinA·sinB','sinA·cosB-cosA·sinB','cosA·cosB'],a:0},{q:'cos2θ=?',o:['1-2sin²θ','1+2sin²θ','2sin²θ','2cosθ'],a:0}],
+  'Default':[{q:'Newton 2nd law F=?',o:['ma','mv','m/a','m+a'],a:0},{q:'∫sin(x)dx=?',o:['-cos(x)+C','cos(x)+C','tan(x)+C','sec(x)+C'],a:0}]
+};
+
+const VQ=[
+  {q:'Derivative of sin(x):',o:['cos(x)','sin(x)','-cos(x)','-sin(x)'],a:0},
+  {q:'Hybridisation of C in CO₂:',o:['sp','sp²','sp³','sp³d'],a:0},
+  {q:'∫x dx = ?',o:['x²/2+C','x²+C','2x+C','x/2+C'],a:0},
+  {q:'sin²θ + cos²θ = ?',o:['1','0','2','sinθcosθ'],a:0},
+  {q:'d/dx[x³] = ?',o:['3x²','x³','3x','2x²'],a:0},
+  {q:'Avogadro number ≈ ?',o:['6.02×10²³','6.02×10²⁰','3.01×10²³','6.02×10²⁶'],a:0},
+  {q:'SI unit of electric field:',o:['N/C','V·m','N·m','C/N'],a:0},
+  {q:'Lucas test identifies:',o:['Alcohols','Aldehydes','Ketones','Acids'],a:0}
+];
+
+const DS=()=>({
+  onboarded:false,step:0,name:'',avatar:'⚔',coaching:'Allen',target:'AIR 1-100',
+  examDate:'2027-05-24',email:'akkp1025@gmail.com',weakSubject:'Chemistry',
+  scheduleType:'Morning',studyHours:8,
+  level:1,xp:0,gold:350,mana:5,
+  stats:{INT:22,STM:18,AGI:16,WIS:14,WIL:12,VIT:20,PER:15,free:0},
+  skills:{},sp:0,vAIR:0,streak:0,
+  quests:[],qtab:'today',log:[],
+  inv:{clarity:1,grit:0,keyEsc:1,rbox:2},
+  pen:false,penEnd:0,penDesc:'',cheats:0,
+  lastRep:'',screen:'dashboard',qtimers:{},lastQ:'',
+  tAns:{},tDone:false,bScore:0,
+  chapStatus:{},aiHistory:[],physC:{pu:0,pl:0,run:0},
+  chapters:JSON.parse(JSON.stringify(DEF_CHAPS)),
+  pendingEmails:[]
+});
+
+let S=(()=>{try{const r=localStorage.getItem(SK);if(r)return Object.assign(DS(),JSON.parse(r));}catch(e){}return DS();})();
+let penInt=null,vPendId=null,vCorr=null,vSel=null,testQs=[];
+
+function save(){
+  try{
+    localStorage.setItem(SK,JSON.stringify(S));
+    // Also save to IndexedDB for extra persistence
+    if(window.idbSave) window.idbSave(S);
+  }catch(e){console.log('Save error:',e);}
+}
+
+// IndexedDB backup for extra data persistence
+function initIDB(){
+  const req=indexedDB.open('jee_system',1);
+  req.onupgradeneeded=e=>{e.target.result.createObjectStore('state',{keyPath:'id'});};
+  req.onsuccess=e=>{
+    const db=e.target.result;
+    window.idbSave=s=>{const tx=db.transaction('state','readwrite');tx.objectStore('state').put({id:'main',data:JSON.stringify(s)});};
+    window.idbLoad=cb=>{const tx=db.transaction('state','readonly');const r=tx.objectStore('state').get('main');r.onsuccess=()=>cb(r.result?JSON.parse(r.result.data):null);};
+    // Try to load from IDB if localStorage is empty
+    if(!localStorage.getItem(SK)){
+      window.idbLoad(data=>{if(data){S=Object.assign(DS(),data);render();}});
+    }
+  };
+}
+initIDB();
+
+// ═══ AUTOMATION ═══════════════════════════════════════════════
+function runAuto(){
+  if(!S.onboarded)return;
+  const n=new Date(),h=n.getHours(),m=n.getMinutes(),td=n.toDateString();
+  if(S.lastQ!==td&&h>=5){genQuests();const ql=S.quests.filter(q=>!q.boss).map((q,i)=>(i+1)+'. '+(q.chapter?q.sub+'→'+q.chapter:q.tl)).join('\n');sendMail('⚡ DAILY QUESTS — '+new Date().toLocaleDateString(),'Good morning '+S.name+'!\n\n'+ql+'\n\nWeak: '+S.weakSubject+'\n\nComplete before midnight.');}
+  if(h===20&&m<5){const p=S.quests.filter(q=>!q.done&&!q.failed&&!q.boss);if(p.length>0){pushNotif('⚠ QUESTS PENDING',p.length+' quests remaining. Midnight deadline.');sendMail('⚠ EVENING ALERT',p.length+' quests pending:\n'+p.map(q=>'• '+(q.chapter||q.tl)).join('\n')+'\n\nComplete NOW.');}}
+  if(h===0&&m<5&&S.lastQ===td){let f=false;S.quests.filter(q=>!q.done&&!q.failed&&!q.boss).forEach(q=>{q.failed=true;f=true;});if(f&&!S.pen){S.pen=true;S.penEnd=Date.now()+3*3600000;S.penDesc='Midnight auto-fail. Solve 80 problems in 3 hours or lose INT.';sendMail('🚨 MIDNIGHT FAIL — PENALTY','Quests not done. Penalty active. 3 hours.\n\n'+S.penDesc);save();}}
+  if(n.getDay()===0&&h===9&&m<10){const wk='w'+Math.floor(n.getTime()/604800000);if(S.lastRep!==wk){S.lastRep=wk;sendMail('📊 WEEKLY REPORT','Level: '+S.level+' | AIR: '+S.vAIR+'\nStreak: '+Math.round(S.streak)+'d\nPower: '+pScore()+'\nWeak: '+S.weakSubject+'\nCheats: '+S.cheats+'\n\nStats:\n'+Object.entries(S.stats).filter(([k])=>k!=='free').map(([k,v])=>'  '+k+': '+v).join('\n'));save();}}
+  if(S.pen&&S.penEnd>0&&Date.now()>S.penEnd)sufferPenalty();
+}
+setInterval(runAuto,60000);
+setTimeout(()=>{runAuto();requestNotifPerms();},2000);
+
+// ═══ CHAPTER & QUEST ENGINE ═══════════════════════════════════
+function getBest(sub){
+  const chs=S.chapters[sub]||[];
+  const on=chs.filter(c=>(S.chapStatus[sub+'::'+c.n]||{s:c.s}).s==='ongoing');
+  if(on.length)return on.sort((a,b)=>(S.chapStatus[sub+'::'+a.n]||{sessions:0}).sessions-(S.chapStatus[sub+'::'+b.n]||{sessions:0}).sessions)[0];
+  const wk=chs.filter(c=>{const st=S.chapStatus[sub+'::'+c.n]||{s:c.s,weak:c.weak};return(st.s==='revision'||st.s==='done')&&(st.weak||c.weak);});
+  if(wk.length)return wk[0];
+  const rv=chs.filter(c=>(S.chapStatus[sub+'::'+c.n]||{s:c.s}).s==='revision');
+  if(rv.length)return rv[Math.floor(Math.random()*rv.length)];
+  return chs.find(c=>['done','revision'].includes((S.chapStatus[sub+'::'+c.n]||{s:c.s}).s))||chs[0];
+}
+
+function genQuests(){
+  const td=new Date().toDateString();if(S.lastQ===td)return;
+  S.lastQ=td;if(!S.qtimers)S.qtimers={};const qs=[];
+  ['Physics','Math','Chemistry'].forEach(sub=>{
+    const ch=getBest(sub);if(!ch)return;
+    const st=S.chapStatus[sub+'::'+ch.n]||{s:ch.s,weak:ch.weak,sessions:0};
+    const isWeak=st.weak||ch.weak||(sub===S.weakSubject);
+    const np=isWeak?30:st.s==='revision'?20:25;
+    const badge=isWeak?'🔴 WEAK':st.s==='ongoing'?'🔵 ONGOING':st.s==='revision'?'🟡 REVISION':'🔮';
+    qs.push({id:'s_'+sub+'_'+Date.now()+'_'+Math.random().toString(36).slice(2),
+      type:'study',tl:sub+' — '+badge,chapter:ch.n,sub,cs:st.s,isWeak,
+      desc:'Solve '+np+' problems from "'+ch.n+'". '+(isWeak?'⚠ WEAK — Write all formulas first. No shortcuts. Fundamentals only.':st.s==='ongoing'?'Ongoing at '+S.coaching+'. Clear concepts. No pending doubts.':'Revision — solve without notes. Target 80%+ accuracy.'),
+      reward:'XP +'+(50+np)+', INT +2, '+(isWeak||st.s==='revision'?'WIS +2':'WIS +1'),
+      xp:50+np,sr:{INT:2,WIS:isWeak||st.s==='revision'?2:1},done:false,failed:false});
+  });
+  qs.push({id:'ph_'+Date.now(),type:'physical',tl:'PHYSICAL QUEST',chapter:null,sub:null,cs:null,
+    desc:'40 push-ups + 2-min plank + 3km run. VIT and STM directly affect max focus session time.',
+    reward:'XP +30, VIT +3, STM +2',xp:30,sr:{VIT:3,STM:2},done:false,failed:false});
+  qs.push({id:'rc_'+Date.now(),type:'recovery',tl:'RECOVERY QUEST',chapter:null,sub:null,cs:null,
+    desc:'15 min meditation. No screens. Put phone down. Mandatory WIL regeneration.',
+    reward:'WIL +2, STM regen',xp:20,sr:{WIL:2},done:false,failed:false});
+  qs.push({id:'bo_'+Date.now(),type:'boss',tl:'WEEKLY BOSS',chapter:null,sub:null,cs:null,
+    desc:'Chapter-aligned mock test from your ongoing and weak chapters. AIR recalculates on completion.',
+    reward:'XP +300, INT +10, +200 Gold',xp:300,sr:{INT:10},done:false,failed:false,boss:true});
+  S.quests=qs;addLog('Quests: '+qs.filter(q=>q.chapter).map(q=>q.chapter).join(', '),'info');save();
+}
+
+// ═══ CORE ENGINE ══════════════════════════════════════════════
+function calcAIR(){
+  const{INT,STM,AGI,WIS,WIL,VIT,PER}=S.stats;
+  const ps=INT*0.35+WIS*0.20+AGI*0.15+STM*0.10+PER*0.10+VIT*0.05+WIL*0.05;
+  const ex=new Date(S.examDate||'2027-05-24');
+  const tot=Math.max(1,Math.round((ex-new Date('2025-01-01'))/86400000));
+  const left=Math.max(1,Math.round((ex-new Date())/86400000));
+  const cb=Math.min(0.5,(S.streak/30)*0.5);
+  const er=ps*(1+cb)*Math.pow(Math.max(0.01,left/tot),0.7);
+  return Math.max(1,Math.floor(500000*Math.exp(-0.018*er)));
+}
+function getRank(a){if(a>100000)return{r:'E',c:'#888',l:'E-RANK'};if(a>50000)return{r:'D',c:'#8888ff',l:'D-RANK'};if(a>10000)return{r:'C',c:'#44aaff',l:'C-RANK'};if(a>1000)return{r:'B',c:'#00ffaa',l:'B-RANK'};if(a>100)return{r:'A',c:'#ffcc00',l:'A-RANK'};if(a>1)return{r:'S',c:'#ff8800',l:'S-RANK'};return{r:'★',c:'#ff00ff',l:'NAT. HUNTER'};}
+function pScore(){return Math.round((S.stats.INT*0.35+S.stats.WIS*0.20+S.stats.AGI*0.15+S.stats.STM*0.10+S.stats.PER*0.10+S.stats.VIT*0.05+S.stats.WIL*0.05)*10)/10;}
+function xpN(lv){return Math.floor(100*Math.pow(1.15,lv-1));}
+function addXP(a){const m=1+(S.stats.INT/200);const g=Math.floor(a*m);S.xp+=g;if(S.xp>=xpN(S.level)){S.xp-=xpN(S.level);S.level++;S.stats.free+=5;S.sp++;document.getElementById('lvn').textContent=S.level;document.getElementById('lvo').classList.add('show');addLog('Level '+S.level,'success');}save();return g;}
+function addLog(m,t='info'){S.log.unshift({t:new Date().toLocaleTimeString(),m,t});if(S.log.length>80)S.log.pop();}
+function notify(t,b,d=3400){const n=document.getElementById('notif');document.getElementById('nt').textContent=t;document.getElementById('nb').textContent=b;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),d);}
+function daysLeft(){return Math.max(0,Math.ceil((new Date(S.examDate||'2027-05-24')-new Date())/86400000));}
+function allocStat(s){if(!S.stats.free){notify('NO POINTS','Level up first.');return;}S.stats[s]=Math.min(1000,(S.stats[s]||0)+1);S.stats.free--;S.vAIR=calcAIR();save();render();}
+function showPen(){if(!S.pen)return;document.getElementById('pd').textContent=S.penDesc;document.getElementById('pz').classList.add('show');updPen();penInt=setInterval(updPen,1000);}
+function updPen(){const r=Math.max(0,S.penEnd-Date.now());const h=String(Math.floor(r/3600000)).padStart(2,'0');const m=String(Math.floor((r%3600000)/60000)).padStart(2,'0');const sc=String(Math.floor((r%60000)/1000)).padStart(2,'0');const el=document.getElementById('ptm');if(el)el.textContent=h+':'+m+':'+sc;if(r===0&&penInt){clearInterval(penInt);sufferPenalty();}}
+function acceptPen(){document.getElementById('pz').classList.remove('show');if(penInt)clearInterval(penInt);S.pen=false;save();render();}
+function useEsc(){if(S.inv.keyEsc<1){notify('NONE','No Keys left.');return;}S.inv.keyEsc--;document.getElementById('pz').classList.remove('show');if(penInt)clearInterval(penInt);S.pen=false;addLog('Key used','success');notify('ESCAPED','Penalty nullified.');save();render();}
+function sufferPenalty(){clearInterval(penInt);document.getElementById('pz').classList.remove('show');S.pen=false;S.stats.INT=Math.max(1,S.stats.INT-5);S.stats.WIL=Math.max(1,S.stats.WIL-3);S.level=Math.max(1,S.level-1);S.vAIR=calcAIR();sendMail('💀 PENALTY EXPIRED','INT -5, WIL -3, Level -1. Permanent.');addLog('Penalty expired. INT-5 WIL-3 Level-1','danger');pushNotif('💀 STAT LOSS','INT -5, WIL -3, Level -1.');save();render();}
+function startTimer(id){if(!S.qtimers)S.qtimers={};if(!S.qtimers[id])S.qtimers[id]=Date.now();save();}
+function cheatDetected(msg){S.cheats=(S.cheats||0)+1;const ps=['INT -8','WIL -10','Level -2','Gold reset','Streak reset'];const p=ps[Math.min(S.cheats-1,4)];if(S.cheats===1)S.stats.INT=Math.max(1,S.stats.INT-8);else if(S.cheats===2)S.stats.WIL=Math.max(1,S.stats.WIL-10);else if(S.cheats===3)S.level=Math.max(1,S.level-2);else if(S.cheats===4)S.gold=0;else S.streak=0;S.vAIR=calcAIR();document.getElementById('cwm').innerHTML='<strong>'+msg+'</strong><br><br>Penalty: <span style="color:var(--red)">'+p+'</span>';document.getElementById('cw').classList.add('show');sendMail('⚠ CHEAT #'+S.cheats,msg+'\nPenalty: '+p);addLog('CHEAT: '+msg,'danger');save();}
+function openVerify(id){vPendId=id;vSel=null;const q=VQ[Math.floor(Math.random()*VQ.length)];vCorr=q.a;document.getElementById('vqt').textContent=q.q;document.getElementById('vop').innerHTML=q.o.map((o,i)=>'<div class="qop" id="vb'+i+'" onclick="selV('+i+')">'+String.fromCharCode(65+i)+'. '+o+'</div>').join('');document.getElementById('vm').classList.add('show');}
+function selV(i){vSel=i;for(let j=0;j<4;j++){const b=document.getElementById('vb'+j);if(b)b.className='qop'+(j===i?' sel':'');}}
+function submitV(){if(vSel===null){notify('SELECT','Pick an answer first.');return;}document.getElementById('vm').classList.remove('show');if(vSel!==vCorr){cheatDetected('Verification failed: picked '+String.fromCharCode(65+vSel)+', correct '+String.fromCharCode(65+vCorr));return;}doComplete(vPendId);vPendId=null;}
+function cancelV(){document.getElementById('vm').classList.remove('show');vPendId=null;}
+function completeQ(id){const q=S.quests.find(x=>x.id===id);if(!q||q.done||q.failed)return;startTimer(id);const el=(Date.now()-(S.qtimers[id]||Date.now()))/1000;const mn=q.type==='study'?90:q.type==='physical'?60:20;if(el<mn){notify('TOO FAST','Spend '+mn+'s minimum on this quest first.');return;}if(q.type==='study'||q.type==='physical'){openVerify(id);return;}doComplete(id);}
+function doComplete(id){const q=S.quests.find(x=>x.id===id);if(!q||q.done||q.failed)return;q.done=true;const g=addXP(q.xp);if(q.sr)Object.entries(q.sr).forEach(([k,v])=>{S.stats[k]=Math.min(1000,(S.stats[k]||0)+v);});S.gold+=50+Math.floor(Math.random()*30);S.streak+=0.33;if(q.chapter&&q.sub){const key=q.sub+'::'+q.chapter;if(!S.chapStatus[key])S.chapStatus[key]={s:q.cs||'done',weak:false,sessions:0,lastDone:'',accuracy:0};S.chapStatus[key].sessions++;S.chapStatus[key].lastDone=new Date().toDateString();}S.vAIR=calcAIR();if(S.quests.filter(x=>!x.boss).every(x=>x.done||x.failed)){sendMail('✅ ALL DONE',S.quests.filter(x=>x.done).map(x=>'✓ '+(x.chapter||x.type)).join('\n')+'\n\nAIR: '+S.vAIR);pushNotif('ALL QUESTS DONE','The System is satisfied!');}addLog('"'+q.tl+'" done. +'+g+'XP','success');notify('QUEST COMPLETE','+'+g+' XP! '+(q.chapter||'Stats boosted.'));save();render();}
+function failQ(id){const q=S.quests.find(x=>x.id===id);if(!q||q.done||q.failed)return;q.failed=true;S.pen=true;S.penEnd=Date.now()+3*3600000;S.penDesc='"'+q.tl+'" abandoned. Solve 80 problems in 3 hours.';document.getElementById('escbtn').style.display=S.inv.keyEsc>0?'':'none';sendMail('🚨 FAILED','FAILED: '+q.tl+'\n\nPENALTY: '+S.penDesc);addLog('Failed: "'+q.tl+'"','danger');notify('⚠ PENALTY','Abandoned. Penalty active.',5000);save();render();setTimeout(()=>showPen(),500);}
+
+// Mock test
+function genTestQs(){const out=[];['Physics','Math','Chemistry'].forEach(sub=>{const chs=(S.chapters[sub]||[]).filter(c=>{const st=S.chapStatus[sub+'::'+c.n]||{s:c.s,weak:c.weak};return st.s==='ongoing'||st.weak||c.weak;}).slice(0,3);if(!chs.length)(S.chapters[sub]||[]).filter(c=>['done','revision'].includes((S.chapStatus[sub+'::'+c.n]||{s:c.s}).s)).slice(0,2).forEach(c=>chs.push(c));chs.forEach(ch=>{const pool=QB[ch.n]||QB['Default'];[...pool].sort(()=>Math.random()-0.5).slice(0,3).forEach(q=>out.push({...q,chapter:ch.n,sub}));});});return out.sort(()=>Math.random()-0.5).slice(0,15);}
+function submitTest(){let c=0;testQs.forEach((q,i)=>{if(S.tAns[i]===q.a)c++;});const sc=Math.round(c/testQs.length*100);S.bScore=sc;S.tDone=true;const g=addXP(300+sc*2);S.stats.INT=Math.min(1000,S.stats.INT+5);S.stats.PER=Math.min(1000,S.stats.PER+3);S.gold+=200;S.mana+=2;S.vAIR=calcAIR();const bq=S.quests.find(q=>q.boss);if(bq)bq.done=true;const cs={};testQs.forEach((q,i)=>{if(!cs[q.chapter])cs[q.chapter]={c:0,t:0,sub:q.sub};cs[q.chapter].t++;if(S.tAns[i]===q.a)cs[q.chapter].c++;});Object.entries(cs).forEach(([ch,v])=>{const acc=Math.round(v.c/v.t*100);const key=v.sub+'::'+ch;if(!S.chapStatus[key])S.chapStatus[key]={s:'done',weak:false,sessions:0,lastDone:'',accuracy:0};S.chapStatus[key].accuracy=acc;if(acc<50)S.chapStatus[key].weak=true;});sendMail('📝 MOCK '+sc+'%','Score: '+sc+'% ('+c+'/'+testQs.length+')\n\n'+Object.entries(cs).map(([ch,v])=>ch+': '+Math.round(v.c/v.t*100)+'%').join('\n'));addLog('Mock: '+sc+'%. Weak chaps updated','success');pushNotif('BOSS DEFEATED','Score: '+sc+'%. +'+g+' XP!');save();render();}
+function updChap(key,field,val){if(!S.chapStatus[key])S.chapStatus[key]={s:'upcoming',weak:false,sessions:0,lastDone:'',accuracy:0};S.chapStatus[key][field]=val;save();}
+function updP(id,d){if(!S.physC)S.physC={pu:0,pl:0,run:0};S.physC[id]=Math.max(0,(S.physC[id]||0)+d);const T={pu:40,pl:120,run:3000};const el=document.getElementById('cv-'+id);if(el)el.textContent=S.physC[id];const bar=document.getElementById('ef-'+id);if(bar)bar.style.width=Math.min(100,Math.round(S.physC[id]/T[id]*100))+'%';const lb=document.getElementById('el-'+id);if(lb)lb.textContent=S.physC[id]+'/'+T[id];const pq=S.quests.find(q=>q.type==='physical');if(pq)startTimer(pq.id);}
+function completePhys(){const pc=S.physC||{pu:0,pl:0,run:0};if(pc.pu+pc.pl+pc.run<5){notify('LOG MORE','Add some reps first.');return;}const pq=S.quests.find(q=>q.type==='physical');if(pq&&!pq.done&&!pq.failed){startTimer(pq.id);const el=(Date.now()-(S.qtimers[pq.id]||Date.now()))/1000;if(el<60){notify('TOO FAST','Stay on Physical screen 60s min.');return;}openVerify(pq.id);}else{const g=addXP(30);S.stats.VIT=Math.min(1000,S.stats.VIT+3);S.stats.STM=Math.min(1000,S.stats.STM+2);S.gold+=25;S.physC={pu:0,pl:0,run:0};addLog('Physical done','success');notify('PHYSICAL','VIT+3, STM+2!');save();render();}}
+
+// AI Coach
+async function askAI(msg){
+  const on=['Physics','Math','Chemistry'].map(sub=>{const c=(S.chapters[sub]||[]).filter(c=>(S.chapStatus[sub+'::'+c.n]||{s:c.s}).s==='ongoing').map(c=>c.n);return sub+': '+(c.join(', ')||'—');}).join('\n');
+  const wk=Object.entries(S.chapStatus).filter(([k,v])=>v.weak).map(([k])=>k.split('::')[1]).join(', ')||'None';
+  const sys='You are the JEE coach for '+S.name+', Class 12 at '+S.coaching+'. Target: '+S.target+'. Weakest: '+S.weakSubject+'.\n\nONGOING:\n'+on+'\nWEAK: '+wk+'\nLevel: '+S.level+' | AIR: '+S.vAIR+' | Streak: '+Math.round(S.streak)+'d\n\nBe direct, specific, max 120 words. Reference actual chapter names. Chemistry is weakest — give mnemonics/tricks. Strict but motivating mentor tone.';
+  try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system:sys,messages:[...S.aiHistory.slice(-10),{role:'user',content:msg}]})});const data=await res.json();const reply=data.content?.[0]?.text||'System offline.';S.aiHistory.push({role:'user',content:msg},{role:'assistant',content:reply});if(S.aiHistory.length>20)S.aiHistory=S.aiHistory.slice(-20);save();return reply;}catch(e){return 'Connection failed: '+e.message;}
+}
+async function sendAI(){const inp=document.getElementById('ai-inp');if(!inp||!inp.value.trim())return;const msg=inp.value.trim();inp.value='';const chat=document.getElementById('ai-chat');if(chat){chat.innerHTML+='<div class="ai-msg user">'+msg+'</div><div class="ai-msg sys" id="ai-th"><div class="thinking"><span></span><span></span><span></span></div></div>';chat.scrollTop=chat.scrollHeight;}const reply=await askAI(msg);const th=document.getElementById('ai-th');if(th)th.outerHTML='<div class="ai-msg sys">'+reply.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')+'</div>';if(chat)chat.scrollTop=chat.scrollHeight;}
+
+// Items
+function useItem(k){if(k==='clarity'&&S.inv.clarity>0){S.inv.clarity--;S.stats.INT=Math.min(1000,S.stats.INT+10);notify('CLARITY','INT +10!');}else if(k==='grit'&&(S.inv.grit||0)>0){S.inv.grit--;S.stats.WIL=Math.min(1000,S.stats.WIL+15);notify('GRIT','WIL +15!');}else if(k==='rbox'&&S.inv.rbox>0){S.inv.rbox--;const ks=['INT','STM','AGI','WIS','WIL','VIT','PER'];const kk=ks[Math.floor(Math.random()*ks.length)];const v=1+Math.floor(Math.random()*5);S.stats[kk]=Math.min(1000,S.stats[kk]+v);notify('STAT BOX',kk+' +'+v+'!');}else if(k==='keyEsc'){if(S.pen)useEsc();else notify('KEY','Use during penalty only.');}else{notify('SYSTEM','Cannot use now.');return;}S.vAIR=calcAIR();save();render();}
+
+// Skill unlock
+function unlockSkl(id,c_,max_,nm_){if(S.sp<c_){notify('NO SP','Level up to earn skill points.');return;}const lv=(S.skills[id]||0)+1;if(lv>max_){notify('MAXED','Already at max level.');return;}S.skills[id]=lv;S.sp-=c_;if(id==='dF')S.stats.STM=Math.min(1000,S.stats.STM+8);if(id==='lC')S.stats.AGI=Math.min(1000,S.stats.AGI+10);if(id==='mP')S.stats.WIS=Math.min(1000,S.stats.WIS+10);if(id==='iB')S.stats.VIT=Math.min(1000,S.stats.VIT+12);addLog('Skill '+nm_+' Lv'+lv,'success');notify('UNLOCKED',nm_+' Lv'+lv+'!');save();render();}
+
+// ═══ ONBOARDING ═══════════════════════════════════════════════
+function renderOnboard(){
+  const steps=['IDENTITY','PROFILE','CHAPTERS','READY'];
+  document.getElementById('app').innerHTML=
+    '<div class="os"><div class="dots">'+steps.map((_,i)=>'<div class="dot '+(i<S.step?'dn':i===S.step?'on':'')+'"></div>').join('')+'</div>'+
+    '<div style="font-family:\'Orbitron\',monospace;font-size:18px;color:var(--cyan);font-weight:900;letter-spacing:3px;text-align:center;margin-bottom:4px">'+steps[S.step]+'</div>'+
+    '<div style="font-size:10px;color:var(--text2);letter-spacing:2px;text-align:center;margin-bottom:20px">SYSTEM://LEVELING</div>'+
+    [ob0,ob1,ob2,ob3][S.step]()+'</div>';
+}
+function ob0(){return'<div style="width:100%;max-width:420px">'+
+  '<div class="fg"><label class="fl">YOUR NAME</label><input class="fi bf" id="on" placeholder="Enter your name" value="'+S.name+'"></div>'+
+  '<div class="fg"><label class="fl">CHOOSE AVATAR</label><div class="avatar-grid">'+AVATARS.map(a=>'<div class="av'+(S.avatar===a?' sel':'')+'" onclick="S.avatar=\''+a+'\';document.querySelectorAll(\'.av\').forEach(e=>e.classList.remove(\'sel\'));this.classList.add(\'sel\')">'+a+'</div>').join('')+'</div></div>'+
+  '<div class="fg"><label class="fl">EMAIL (for System notifications)</label><input class="fi bf" id="oe" type="email" value="'+S.email+'"></div>'+
+  '<button class="btn bc bf" style="margin-top:8px" onclick="ob0n()">NEXT →</button></div>';}
+function ob1(){return'<div style="width:100%;max-width:420px">'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+  '<div class="fg" style="margin:0"><label class="fl">COACHING</label><input class="fi bf" id="oc" placeholder="Allen, Aakash..." value="'+S.coaching+'"></div>'+
+  '<div class="fg" style="margin:0"><label class="fl">TARGET</label><input class="fi bf" id="ot" placeholder="AIR 1-100" value="'+S.target+'"></div>'+
+  '<div class="fg" style="margin:0"><label class="fl">EXAM DATE</label><input class="fi bf" id="oex" type="date" value="'+S.examDate+'"></div>'+
+  '<div class="fg" style="margin:0"><label class="fl">STUDY HRS/DAY</label><input class="fi bf" id="oh" type="number" min="1" max="18" value="'+S.studyHours+'"></div>'+
+  '<div class="fg" style="margin:0"><label class="fl">WEAK SUBJECT</label><select class="fi bf" id="ow"><option value="Physics"'+(S.weakSubject==='Physics'?' selected':'')+'>Physics</option><option value="Math"'+(S.weakSubject==='Math'?' selected':'')+'>Math</option><option value="Chemistry"'+(S.weakSubject==='Chemistry'?' selected':'')+'>Chemistry</option></select></div>'+
+  '<div class="fg" style="margin:0"><label class="fl">SCHEDULE</label><select class="fi bf" id="os"><option value="Morning"'+(S.scheduleType==='Morning'?' selected':'')+'>Morning (5-7AM)</option><option value="Night owl"'+(S.scheduleType==='Night owl'?' selected':'')+'>Night Owl</option><option value="Afternoon"'+(S.scheduleType==='Afternoon'?' selected':'')+'>Afternoon</option></select></div></div>'+
+  '<button class="btn bc bf" style="margin-top:12px" onclick="ob1n()">NEXT →</button></div>';}
+function ob2(){return'<div style="width:100%;max-width:420px">'+
+  '<div class="card"><div class="ct">SET CHAPTER STATUS</div>'+
+  '<div style="font-size:10px;color:var(--text2);margin-bottom:10px;line-height:1.6">Mark each chapter. System generates quests from ONGOING first, then WEAK, then REVISION.</div>'+
+  ['Physics','Math','Chemistry'].map(sub=>'<div style="margin-bottom:12px"><div style="font-size:9px;color:var(--cyan2);font-family:\'Share Tech Mono\',monospace;margin-bottom:5px">── '+sub+' ──</div>'+
+    (S.chapters[sub]||[]).map(c=>{const key=sub+'::'+c.n;const st=S.chapStatus[key]||{s:c.s,weak:c.weak||false};return'<div style="display:flex;align-items:center;gap:5px;padding:4px 0;border-bottom:1px solid rgba(26,42,74,.4)">'+
+      '<span style="flex:1;font-size:10px;color:var(--text)">'+c.n+'</span>'+
+      '<select class="fi2" onchange="S.chapStatus[\''+key+'\']=S.chapStatus[\''+key+'\']||{s:\'upcoming\',weak:false,sessions:0,lastDone:\'\',accuracy:0};S.chapStatus[\''+key+'\'].s=this.value;save()">'+
+      ['ongoing','revision','done','upcoming'].map(ss=>'<option value="'+ss+'"'+((st.s||c.s)===ss?' selected':'')+'>'+ss+'</option>').join('')+
+      '</select>'+
+      '<label style="font-size:8px;color:var(--red);display:flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap">'+
+      '<input type="checkbox" '+(st.weak?'checked':'')+' onchange="S.chapStatus[\''+key+'\']=S.chapStatus[\''+key+'\']||{};S.chapStatus[\''+key+'\'].weak=this.checked;save()" style="accent-color:var(--red)"> ⚠</label>'+
+      '</div>';}).join('')+'</div>').join('')+'</div>'+
+  '<button class="btn bc bf" onclick="ob2n()">NEXT →</button></div>';}
+function ob3(){const air=calcAIR();const rk=getRank(air);const on=['Physics','Math','Chemistry'].map(sub=>(S.chapters[sub]||[]).filter(c=>(S.chapStatus[sub+'::'+c.n]||{s:c.s}).s==='ongoing').map(c=>c.n).join(', ')||'—');
+  return'<div style="text-align:center;width:100%;max-width:420px">'+
+    '<div style="font-size:48px;margin-bottom:8px">'+S.avatar+'</div>'+
+    '<div style="font-family:\'Orbitron\',monospace;font-size:20px;color:#fff;font-weight:700">'+S.name+'</div>'+
+    '<div style="font-size:10px;color:var(--text2);margin-bottom:10px">'+S.coaching+' · '+S.target+' · '+new Date(S.examDate).getFullYear()+'</div>'+
+    '<div style="font-family:\'Orbitron\',monospace;font-size:18px;color:'+rk.c+';margin-bottom:3px">'+rk.l+'</div>'+
+    '<div style="font-family:\'Orbitron\',monospace;font-size:14px;color:var(--cyan);margin-bottom:12px">Starting AIR: '+air.toLocaleString()+'</div>'+
+    '<div class="card" style="text-align:left;margin-bottom:12px"><div class="ct">ONGOING NOW</div>'+
+    ['Physics','Math','Chemistry'].map((s,i)=>'<div style="padding:4px 0;border-bottom:1px solid var(--border)"><div style="font-size:8px;color:var(--text2)">'+s+'</div><div style="font-size:11px;color:var(--cyan)">'+on[i]+'</div></div>').join('')+'</div>'+
+    '<div style="font-size:10px;color:var(--text2);line-height:1.7;margin-bottom:14px">'+daysLeft()+' days to exam · Weak: <span style="color:var(--red)">'+S.weakSubject+'</span><br>Alerts → <span style="color:var(--cyan)">'+S.email+'</span></div>'+
+    '<button class="btn bc bf" onclick="obFin()">⚡ BEGIN ASCENSION</button></div>';}
+function ob0n(){const n=(document.getElementById('on')||{}).value?.trim();const e=(document.getElementById('oe')||{}).value?.trim();if(!n){notify('SYSTEM','Enter your name.');return;}S.name=n;if(e)S.email=e;S.step=1;save();renderOnboard();}
+function ob1n(){const c=(document.getElementById('oc')||{}).value?.trim();const t=(document.getElementById('ot')||{}).value?.trim();const ex=(document.getElementById('oex')||{}).value;const h=parseInt((document.getElementById('oh')||{}).value||'8');const w=(document.getElementById('ow')||{}).value;const sc=(document.getElementById('os')||{}).value;if(c)S.coaching=c;if(t)S.target=t;if(ex)S.examDate=ex;S.studyHours=h;if(w)S.weakSubject=w;if(sc)S.scheduleType=sc;S.step=2;save();renderOnboard();}
+function ob2n(){S.step=3;save();renderOnboard();}
+function obFin(){S.onboarded=true;S.screen='dashboard';S.stats.STM=Math.min(80,25+S.studyHours*3);S.stats.INT=Math.min(70,20+S.studyHours*2);genQuests();testQs=genTestQs();addLog('Awakened. '+S.name+' — '+S.target,'success');sendMail('⚡ AWAKENING COMPLETE','Welcome '+S.name+'!\n\nCoaching: '+S.coaching+'\nTarget: '+S.target+'\nExam: '+S.examDate+'\nWeak: '+S.weakSubject+'\n\nStarting AIR: '+calcAIR().toLocaleString()+'\nDays left: '+daysLeft()+'\n\nThe System is now watching.');save();render();}
+
+// ═══ RENDER ═══════════════════════════════════════════════════
+const NAV_ITEMS=[
+  {s:'dashboard',ic:'🏠',l:'HOME'},{s:'quests',ic:'⚔',l:'QUESTS'},
+  {s:'chapters',ic:'📚',l:'CHAPTERS'},{s:'coach',ic:'🧠',l:'COACH'},
+  {s:'profile',ic:'👤',l:'PROFILE'}
+];
+function render(){
+  S.vAIR=calcAIR();
+  if(!S.onboarded){renderOnboard();window._appRendered=false;return;}
+  window._appRendered=true;
+  const air=S.vAIR,rk=getRank(air);
+  document.getElementById('app').innerHTML=
+    '<div class="hdr">'+
+    '<div class="logo">'+S.avatar+' JEE ASCENSION<span>'+S.name+' · '+S.coaching+' · Lv'+S.level+'</span></div>'+
+    '<div class="hbadges">'+
+    '<div class="hb"><div class="l">AIR</div><div class="v" style="color:'+rk.c+'">'+air.toLocaleString()+'</div></div>'+
+    '<div class="db hb"><div class="l">DAYS</div><div class="v">'+daysLeft()+'</div></div>'+
+    '</div></div>'+
+    '<div class="scr">'+doScreen()+'</div>'+
+    '<div class="bnav">'+NAV_ITEMS.map(n=>'<button class="bni '+(n.s===(S.screen||'dashboard')?'on':'')+'" onclick="goto(\''+n.s+'\')"><div class="icon">'+n.ic+'</div><div class="label">'+n.l+'</div></button>').join('')+'</div>';
+  if(installPrompt&&S.screen==='dashboard'){const inst=document.getElementById('inst-banner');if(!inst){const d=document.querySelector('.scr');if(d){const b=document.createElement('div');b.id='inst-banner';b.className='install-banner';b.innerHTML='<div><div style="font-size:11px;color:var(--cyan);font-weight:700">📱 INSTALL AS APP</div><div style="font-size:10px;color:var(--text2)">Add to Home Screen</div></div><button class="btn bc bs" onclick="installApp()">INSTALL</button>';d.insertBefore(b,d.firstChild);}}}
+  if(S.pen&&!document.getElementById('pz').classList.contains('show'))setTimeout(()=>showPen(),400);
+}
+function goto(s){S.screen=s;if(s==='test'&&!testQs.length)testQs=genTestQs();save();render();}
+function doScreen(){return({dashboard:rDash,quests:rQuests,chapters:rChaps,coach:rCoach,profile:rProfile}[S.screen||'dashboard']||rDash)();}
+
+// DASHBOARD
+function rDash(){
+  const air=S.vAIR,rk=getRank(air),xn=xpN(S.level),xpP=Math.min(100,Math.round(S.xp/xn*100));
+  const sc={INT:'#00e5ff',STM:'#00ff88',AGI:'#ffaa00',WIS:'#aa44ff',WIL:'#ff6688',VIT:'#44ffaa',PER:'#ffcc00'};
+  const rkO=['E','D','C','B','A','S','★'],rkC=['#888','#8888ff','#44aaff','#00ffaa','#ffcc00','#ff8800','#ff00ff'];
+  const pend=S.quests.filter(q=>!q.done&&!q.failed&&!q.boss);
+  const weak=Object.entries(S.chapStatus).filter(([k,v])=>v.weak).map(([k])=>k.split('::')[1]).slice(0,4);
+  const on=['Physics','Math','Chemistry'].map(sub=>(S.chapters[sub]||[]).filter(c=>(S.chapStatus[sub+'::'+c.n]||{s:c.s}).s==='ongoing').map(c=>c.n).join(', ')||'—');
+  return(pend.length?'<div style="background:rgba(255,34,68,.07);border:1px solid rgba(255,34,68,.3);border-radius:8px;padding:9px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><div style="font-size:11px;color:var(--red)">⚠ '+pend.length+' QUEST(S) PENDING</div><button class="btn br bs" onclick="goto(\'quests\')">DO NOW</button></div>':'')+
+  '<div style="background:linear-gradient(135deg,rgba(0,40,80,.5),rgba(6,8,16,.9));border:1px solid var(--cyan3);border-radius:10px;padding:14px;margin-bottom:10px">'+
+  '<div style="display:flex;gap:12px;align-items:flex-start"><div style="font-size:40px;flex-shrink:0">'+S.avatar+'</div>'+
+  '<div style="flex:1"><div style="font-family:\'Orbitron\',monospace;font-size:15px;color:#fff;font-weight:700">'+S.name+'</div>'+
+  '<div style="font-size:10px;color:var(--text2)">LEVEL '+S.level+' · '+rk.l+'</div>'+
+  '<div style="font-size:9px;color:var(--gold);background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.2);display:inline-block;padding:2px 6px;border-radius:3px;margin-top:3px">'+S.coaching+' · '+S.target+'</div></div>'+
+  '<div style="text-align:right"><div style="font-size:8px;color:var(--text2);font-family:\'Share Tech Mono\',monospace">SP/FREE</div><div style="font-family:\'Orbitron\',monospace;font-size:12px;color:var(--purple)">'+S.sp+'/'+S.stats.free+'</div></div></div>'+
+  '<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text2);margin-bottom:2px;font-family:\'Share Tech Mono\',monospace"><span>XP '+S.xp+'/'+xn+'</span><span>→ Lv'+(S.level+1)+'</span></div>'+
+  '<div class="pbar" style="height:5px"><div class="pfill" style="width:'+xpP+'%;background:linear-gradient(90deg,var(--cyan3),var(--cyan))"></div></div></div></div>'+
+  '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px">'+
+  '<div style="font-family:\'Orbitron\',monospace;font-size:22px;font-weight:900;color:'+rk.c+';text-align:center">AIR '+air.toLocaleString()+'</div>'+
+  '<div style="text-align:center;font-size:8px;color:var(--text2);letter-spacing:2px;margin-bottom:8px">'+daysLeft()+' DAYS TO JEE ADV '+new Date(S.examDate).getFullYear()+'</div>'+
+  '<div style="display:flex;justify-content:space-between;align-items:center;position:relative">'+
+  '<div style="position:absolute;top:50%;left:0;right:0;height:2px;background:var(--border);transform:translateY(-50%)"></div>'+
+  rkO.map((r,i)=>{const ri=rkO.indexOf(rk.r);const dn=i<ri,cu=i===ri;return'<div style="width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:\'Orbitron\',monospace;font-size:8px;font-weight:700;border:2px solid;position:relative;z-index:1;background:var(--bg);'+(dn?'background:var(--cyan3);border-color:var(--cyan);':cu?'background:rgba(0,229,255,.15);border-color:var(--cyan);animation:pc 1.5s infinite;':'border-color:var(--border);')+'" style="color:'+(dn||cu?rkC[ri]:'var(--text2)')+'">'+r+'</div>';}).join('')+'</div></div>'+
+  '<div class="card gl" style="margin-bottom:10px"><div class="ct">STATS '+(S.stats.free?'<span class="bdg b-g">'+S.stats.free+' FREE</span>':'')+'</div>'+
+  '<div class="sg">'+Object.entries(S.stats).filter(([k])=>k!=='free').map(([k,v])=>
+    '<div class="si"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:9px;color:var(--text2)">'+k+'</span><span style="font-family:\'Orbitron\',monospace;font-size:11px;font-weight:700;color:'+(sc[k]||'#fff')+'">'+v+'</span></div>'+
+    '<div class="pbar"><div class="pfill" style="width:'+Math.min(100,v/10)+'%;background:'+(sc[k]||'#fff')+'"></div></div>'+
+    (S.stats.free?'<button class="btn bc bs" style="margin-top:3px;width:100%;font-size:8px" onclick="allocStat(\''+k+'\')">+</button>':'')+'</div>').join('')+'</div></div>'+
+  '<div class="card" style="margin-bottom:10px"><div class="ct">ONGOING ('+S.coaching+')</div>'+
+  ['Physics','Math','Chemistry'].map((s,i)=>'<div style="padding:5px 0;border-bottom:1px solid var(--border)"><div style="font-size:8px;color:var(--text2);font-family:\'Share Tech Mono\',monospace">'+s.toUpperCase()+'</div><div style="font-size:11px;color:var(--cyan);margin-top:1px">'+on[i]+'</div></div>').join('')+'</div>'+
+  (weak.length?'<div class="card red" style="margin-bottom:10px"><div class="ct" style="color:var(--red)">⚠ WEAK CHAPTERS</div>'+weak.map(w=>'<div style="font-size:11px;color:var(--text);padding:3px 0;border-bottom:1px solid rgba(255,34,68,.2)">'+w+'</div>').join('')+'<button class="btn br bs bf" style="margin-top:6px" onclick="goto(\'chapters\')">FIX →</button></div>':'')+
+  '<div class="card"><div class="ct">TODAY\'S QUESTS</div>'+
+  S.quests.slice(0,4).map(q=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border)">'+
+    '<div style="display:flex;align-items:center;gap:5px"><span class="bdg '+(q.done?'b-gr':q.failed?'b-r':'b-c')+'" style="font-size:7px">'+(q.done?'✓':q.failed?'✗':'●')+'</span>'+
+    '<span style="font-size:10px;color:var(--text)">'+(q.chapter||q.tl)+'</span></div>'+
+    '<span style="color:var(--gold);font-size:9px">+'+q.xp+'XP</span></div>').join('')+'</div>';
+}
+
+// QUESTS
+function rQuests(){
+  const qt=S.qtab||'today';let c='';
+  if(qt==='today'){c=S.quests.filter(q=>!q.boss).map(q=>
+    '<div class="qi '+q.type+'" style="background:var(--bg2)" onclick="startTimer(\''+q.id+'\')">'+
+    '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">'+
+    '<span style="font-size:8px;letter-spacing:2px;font-weight:700;padding:2px 6px;border-radius:3px;background:rgba(0,0,0,.4);color:'+(q.type==='physical'?'var(--green)':q.type==='recovery'?'var(--purple)':'var(--cyan)')+';border:1px solid '+(q.type==='physical'?'var(--green)':q.type==='recovery'?'var(--purple)':'var(--cyan)')+'">'+q.tl+'</span>'+
+    (q.done?'<span class="bdg b-gr">DONE</span>':q.failed?'<span class="bdg b-r">FAILED</span>':'')+
+    (q.chapter?'<span class="chip '+(q.cs||'done')+'" style="margin:0">'+q.sub+': '+q.chapter+'</span>':'')+
+    (q.isWeak?'<span class="bdg b-r">⚠WEAK</span>':'')+'</div>'+
+    '<div style="font-size:12px;color:var(--text);margin-bottom:6px;line-height:1.5">'+q.desc+'</div>'+
+    '<div style="font-size:9px;color:var(--gold2);font-family:\'Share Tech Mono\',monospace">'+q.reward+'</div>'+
+    (!q.done&&!q.failed?'<div style="display:flex;gap:6px;margin-top:8px"><button class="btn bgr bs" onclick="event.stopPropagation();completeQ(\''+q.id+'\')">✓ DONE</button><button class="btn br bs" onclick="event.stopPropagation();failQ(\''+q.id+'\')">✗ SKIP</button></div>':'')+'</div>').join('');}
+  else if(qt==='boss'){const bq=S.quests.find(q=>q.boss);const onList=['Physics','Math','Chemistry'].map(sub=>(S.chapters[sub]||[]).filter(c=>(S.chapStatus[sub+'::'+c.n]||{s:c.s}).s==='ongoing').map(c=>c.n)).flat();
+    c=bq?'<div class="qi boss" style="background:var(--bg2)"><span style="font-size:8px;letter-spacing:2px;font-weight:700;padding:2px 6px;border-radius:3px;background:rgba(255,215,0,.1);color:var(--gold);border:1px solid var(--gold);display:inline-block;margin-bottom:7px">WEEKLY BOSS</span>'+
+      '<div style="font-size:12px;color:var(--text);margin-bottom:6px;line-height:1.5">'+bq.desc+'</div>'+
+      '<div style="font-size:10px;color:var(--text2);margin-bottom:6px">Test covers: <span style="color:var(--cyan)">'+onList.join(', ')+'</span></div>'+
+      (S.bScore>0?'<div style="font-family:\'Orbitron\',monospace;font-size:14px;color:var(--gold);margin-bottom:8px">LAST: '+S.bScore+'%</div>':'')+
+      (!bq.done?'<button class="btn bg bf" onclick="goto(\'test\')">ENTER ARENA →</button>':'<div class="bdg b-g">DEFEATED</div>')+'</div>':
+      '<div class="card"><div style="color:var(--text2);font-size:11px">Complete daily quests to unlock boss.</div></div>';}
+  else{c='<div class="card" style="border-color:rgba(255,215,0,.3)"><div class="ct">FLAWLESS VICTORY</div><div style="font-size:11px;color:var(--text);margin-bottom:8px">100% mock test → WIS +50, Photographic Memory.</div><div class="bdg b-g">Score 100% to unlock</div></div>';}
+  return'<div class="tabs">'+['today','boss','hidden'].map((t,i)=>'<button style="padding:6px 12px;font-size:10px;letter-spacing:1px;font-weight:600;font-family:\'Rajdhani\',sans-serif;background:'+(qt===t?'rgba(0,229,255,.08)':'rgba(255,255,255,.03)')+';border:1px solid '+(qt===t?'var(--cyan3)':'var(--border)')+';border-radius:4px;cursor:pointer;color:'+(qt===t?'var(--cyan)':'var(--text2)')+';margin-right:4px" onclick="S.qtab=\''+t+'\';save();render()">'+['TODAY','BOSS','HIDDEN'][i]+'</button>').join('')+'</div>'+c;
+}
+
+// CHAPTERS
+function rChaps(){
+  return'<div class="card gl"><div class="ct">CHAPTER MAP</div>'+
+    '<div style="font-size:10px;color:var(--text2);margin-bottom:8px;line-height:1.6">Your actual syllabus. Quests come from here. Edit status, mark weak chapters. Sessions auto-tracked.</div></div>'+
+    ['Physics','Math','Chemistry'].map(sub=>'<div class="card"><div class="ct" style="color:'+(sub==='Chemistry'?'var(--red)':sub==='Physics'?'var(--cyan)':'var(--gold)')+'">'+sub+(sub===S.weakSubject?' ⚠':'')+'</div>'+
+      [11,12].map(cl=>'<div style="margin-bottom:8px"><div style="font-size:8px;color:var(--text2);font-family:\'Share Tech Mono\',monospace;margin-bottom:4px">CLASS '+cl+'</div>'+
+        (S.chapters[sub]||[]).filter(c=>c.cl===cl).map(c=>{const key=sub+'::'+c.n;const st=S.chapStatus[key]||{s:c.s,weak:c.weak||false,sessions:0,accuracy:0};return'<div style="display:flex;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid rgba(26,42,74,.4)">'+
+          '<span style="flex:1;font-size:10px;color:'+(st.weak?'var(--red)':'var(--text)')+'">'+c.n+'</span>'+
+          (st.sessions>0?'<span style="font-size:8px;color:var(--text2);font-family:\'Share Tech Mono\',monospace">'+st.sessions+'×</span>':'')+
+          (st.accuracy>0?'<span style="font-size:8px;font-family:\'Share Tech Mono\',monospace;color:'+(st.accuracy>=70?'var(--green)':st.accuracy>=50?'var(--gold)':'var(--red)')+'">'+st.accuracy+'%</span>':'')+
+          '<select class="fi2" onchange="updChap(\''+key+'\',\'s\',this.value);render()">'+
+          ['ongoing','revision','done','upcoming'].map(ss=>'<option value="'+ss+'"'+((st.s||c.s)===ss?' selected':'')+'>'+ss+'</option>').join('')+
+          '</select>'+
+          '<label style="font-size:8px;color:var(--red);display:flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap"><input type="checkbox" '+(st.weak?'checked':'')+' onchange="updChap(\''+key+'\',\'weak\',this.checked);render()" style="accent-color:var(--red)"> ⚠</label>'+
+          '</div>';}).join('')+'</div>').join('')+'</div>').join('');}
+
+// AI COACH
+function rCoach(){
+  const on=['Physics','Math','Chemistry'].map(sub=>(S.chapters[sub]||[]).filter(c=>(S.chapStatus[sub+'::'+c.n]||{s:c.s}).s==='ongoing').map(c=>c.n).join(', ')).filter(Boolean).join(' | ');
+  return'<div class="card gl"><div class="ct">AI COACH</div>'+
+    '<div style="font-size:10px;color:var(--text2);margin-bottom:10px">Knows your schedule, ongoing chapters, weak subject. Specific advice only.</div>'+
+    '<div class="ai-chat" id="ai-chat">'+
+    (S.aiHistory.length===0?'<div class="ai-msg sys">⚡ Coach online.<br><strong>Ongoing:</strong> '+on+'<br><strong>Weak subject:</strong> <span style="color:var(--red)">'+S.weakSubject+'</span><br><br>Ask me anything.</div>':S.aiHistory.map(m=>'<div class="ai-msg '+(m.role==='user'?'user':'sys')+'">'+m.content.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')+'</div>').join(''))+'</div>'+
+    '<div style="display:flex;gap:6px;margin-top:8px"><input id="ai-inp" style="flex:1;padding:10px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:\'Rajdhani\',sans-serif;font-size:12px;outline:none" placeholder="Ask your coach..." onkeydown="if(event.key===\'Enter\')sendAI()"><button class="btn bc" onclick="sendAI()">ASK</button></div></div>'+
+    '<div class="card"><div class="ct">QUICK ASK</div><div style="display:flex;flex-wrap:wrap;gap:5px">'+
+    ['What to study today?','Chemistry mnemonics','Differentiation tricks','Alcohols reactions','Weak chapter plan','Study time per subject','Progress analysis'].map(s=>'<button class="btn bc bs" onclick="document.getElementById(\'ai-inp\').value=\''+s+'\';sendAI()">'+s+'</button>').join('')+'</div></div>'+
+    '<div class="card"><div class="ct">MOCK + PHYSICAL</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+    '<button class="btn bg bs" onclick="goto(\'test\')">📝 MOCK TEST</button>'+
+    '<div style="flex:1">'+
+    '</div></div>'+
+    '<div style="margin-top:10px"><div style="font-size:9px;color:var(--text2);margin-bottom:6px;font-family:\'Share Tech Mono\',monospace">PHYSICAL QUEST</div>'+
+    ['pu','pl','run'].map((id,i)=>{const T={pu:40,pl:120,run:3000};const pc=S.physC||{pu:0,pl:0,run:0};const n=['Push-ups','Plank (sec)','Run (m)'];const ic=['💪','🧲','🏃'];return'<div class="ec" style="padding:10px"><div style="font-size:20px">'+ic[i]+'</div><div style="flex:1"><div style="font-size:11px;color:var(--text)">'+n[i]+'</div><div style="font-size:9px;color:var(--text2);font-family:\'Share Tech Mono\',monospace" id="el-'+id+'">'+pc[id]+'/'+T[id]+'</div><div class="pbar" style="margin-top:4px"><div id="ef-'+id+'" class="pfill" style="width:'+Math.min(100,Math.round(pc[id]/T[id]*100))+'%;background:var(--green)"></div></div></div><div style="display:flex;align-items:center;gap:4px"><button class="cb2" onclick="updP(\''+id+'\','+(id==='run'?-100:-1)+')">−</button><span style="font-family:\'Orbitron\',monospace;font-size:13px;color:#fff;min-width:32px;text-align:center" id="cv-'+id+'">'+pc[id]+'</span><button class="cb2" onclick="updP(\''+id+'\','+(id==='run'?100:1)+')">+</button></div></div>';}).join('')+
+    '<button class="btn bgr bf" style="margin-top:8px" onclick="completePhys()">COMPLETE PHYSICAL ✓</button></div></div>';}
+
+// PROFILE
+function rProfile(){
+  const SKL=[{id:'dF',n:'Deep Focus',tree:'Cognitive',ic:'🧠',max:5,c:1,d:'+focus/lv'},{id:'lC',n:'Lightning',tree:'Cognitive',ic:'⚡',max:5,c:1,d:'AGI boost'},{id:'mP',n:'Mem Palace',tree:'Cognitive',ic:'🏛',max:5,c:2,d:'WIS boost'},{id:'iB',n:'Iron Body',tree:'Physical',ic:'🛡',max:5,c:1,d:'VIT boost'},{id:'eS',n:'Stamina',tree:'Physical',ic:'💪',max:3,c:1,d:'STM regen'},{id:'pS',n:'Pen Shield',tree:'Meta',ic:'🚫',max:3,c:2,d:'Absorb pen'},{id:'sA',n:'Sys Admin',tree:'Meta',ic:'⚙',max:1,c:3,d:'Re-roll quest'}];
+  const pem=S.pendingEmails||[];
+  return'<div class="card gl"><div class="ct">PROFILE</div>'+
+    '<div style="text-align:center;margin-bottom:12px"><div style="font-size:44px;margin-bottom:5px">'+S.avatar+'</div>'+
+    '<div style="font-family:\'Orbitron\',monospace;font-size:16px;color:#fff;font-weight:700">'+S.name+'</div>'+
+    '<div style="font-size:10px;color:var(--text2)">'+S.coaching+' · '+S.target+'</div></div>'+
+    '<div class="fg"><label class="fl">AVATAR</label><div class="avatar-grid">'+AVATARS.map(a=>'<div class="av'+(S.avatar===a?' sel':'')+'" onclick="S.avatar=\''+a+'\';save();render()">'+a+'</div>').join('')+'</div></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
+    '<div class="fg" style="margin:0"><label class="fl">NAME</label><input class="fi bf" id="pn" value="'+S.name+'"></div>'+
+    '<div class="fg" style="margin:0"><label class="fl">COACHING</label><input class="fi bf" id="pc" value="'+S.coaching+'"></div>'+
+    '<div class="fg" style="margin:0"><label class="fl">WEAK SUBJECT</label><select class="fi bf" id="pw"><option value="Physics"'+(S.weakSubject==='Physics'?' selected':'')+'>Physics</option><option value="Math"'+(S.weakSubject==='Math'?' selected':'')+'>Math</option><option value="Chemistry"'+(S.weakSubject==='Chemistry'?' selected':'')+'>Chemistry</option></select></div>'+
+    '<div class="fg" style="margin:0"><label class="fl">EXAM DATE</label><input class="fi bf" id="pe" type="date" value="'+S.examDate+'"></div>'+
+    '<div class="fg" style="margin:0"><label class="fl">EMAIL</label><input class="fi bf" id="pm" type="email" value="'+S.email+'"></div>'+
+    '<div class="fg" style="margin:0"><label class="fl">STUDY HRS</label><input class="fi bf" id="ph" type="number" min="1" max="18" value="'+S.studyHours+'"></div></div>'+
+    '<button class="btn bc bf" style="margin-top:8px;margin-bottom:12px" onclick="savePro()">SAVE CHANGES</button></div>'+
+    '<div class="card"><div class="ct">SKILLS — <span style="color:var(--gold)">'+S.sp+' SP</span></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px">'+
+    SKL.map(s=>{const lv=S.skills[s.id]||0;return'<div style="background:var(--bg2);border:1px solid '+(lv>=s.max?'var(--gold)':lv>0?'var(--cyan2)':'var(--border)')+';border-radius:6px;padding:8px;text-align:center;cursor:pointer" onclick="unlockSkl(\''+s.id+'\','+s.c+','+s.max+',\''+s.n+'\')">'+
+      '<div style="font-size:16px">'+s.ic+'</div><div style="font-size:9px;color:var(--text);font-weight:600">'+s.n+'</div>'+
+      '<div style="font-family:\'Orbitron\',monospace;font-size:8px;color:var(--text2)">Lv '+lv+'/'+s.max+'</div>'+
+      (lv<s.max?'<div style="font-size:8px;color:var(--gold)">'+s.c+' SP</div>':'<div style="font-size:7px;color:var(--green)">MAX</div>')+
+      '<div style="font-size:8px;color:var(--text2)">'+s.d+'</div></div>';}).join('')+'</div></div>'+
+    '<div class="card"><div class="ct">INVENTORY</div>'+
+    '<div style="display:flex;gap:8px;margin-bottom:8px"><div style="background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.2);border-radius:4px;padding:4px 8px;font-family:\'Share Tech Mono\',monospace;font-size:11px;color:var(--gold)">💰 '+S.gold+'</div><div style="background:rgba(170,68,255,.08);border:1px solid rgba(170,68,255,.2);border-radius:4px;padding:4px 8px;font-family:\'Share Tech Mono\',monospace;font-size:11px;color:var(--purple)">💎 '+S.mana+'</div></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'+
+    [{k:'clarity',ic:'🧪',n:'Clarity',d:'INT+10',q:S.inv.clarity},{k:'grit',ic:'⚗',n:'Grit',d:'WIL+15',q:S.inv.grit||0},{k:'keyEsc',ic:'🗝',n:'Escape',d:'Skip pen',q:S.inv.keyEsc},{k:'rbox',ic:'🎁',n:'Stat Box',d:'Rnd +1-5',q:S.inv.rbox}].map(it=>
+      '<div style="background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:6px;padding:8px;text-align:center">'+
+      '<div style="font-size:20px">'+it.ic+'</div><div style="font-size:9px;font-weight:600;color:var(--text)">'+it.n+'</div>'+
+      '<div style="font-size:8px;color:var(--text2)">'+it.d+'</div>'+
+      '<div style="font-family:\'Share Tech Mono\',monospace;font-size:8px;color:var(--text2)">x'+it.q+'</div>'+
+      '<button class="btn bc bs" style="margin-top:4px;width:100%;font-size:8px" onclick="useItem(\''+it.k+'\')">USE</button></div>').join('')+'</div></div>'+
+    '<div class="card"><div class="ct">EMAIL SETUP</div>'+
+    '<div style="font-size:10px;color:var(--text2);margin-bottom:10px;line-height:1.7">'+
+    'To enable real email notifications:<br>'+
+    '1. Go to <strong style="color:var(--cyan)">emailjs.com</strong> → Free signup<br>'+
+    '2. Add Gmail service → Copy Service ID<br>'+
+    '3. Create Email Template → Copy Template ID<br>'+
+    '4. Get Public Key from Account<br>'+
+    '5. Open index.html, replace EMAILJS_SERVICE, EMAILJS_TEMPLATE, EMAILJS_KEY at top of script.<br><br>'+
+    'Current status: <span style="color:'+(ejsReady?'var(--green)':'var(--red)')+'">'+(ejsReady?'CONNECTED':'NOT CONFIGURED')+'</span></div>'+
+    (pem.length>0?'<div style="font-size:9px;color:var(--text2);margin-bottom:5px">PENDING (sent when email configured):</div>'+pem.slice(-5).map(e=>'<div style="font-size:9px;padding:3px 0;border-bottom:1px solid var(--border);color:var(--text2)">'+e.time+' — '+e.subject+'</div>').join(''):'')+
+    '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">'+
+    '<button class="btn bc bs" onclick="runAuto();notify(\'AUTO\',\'Automation ran\')">RUN AUTO</button>'+
+    '<button class="btn bpu bs" onclick="S.aiHistory=[];save();render();notify(\'CLEARED\',\'AI history reset\')">CLEAR AI</button>'+
+    '<button class="btn br bs" onclick="if(confirm(\'Reset ALL progress? Cannot undo.\')){localStorage.removeItem(SK);indexedDB.deleteDatabase(\'jee_system\');S=DS();save();render();}">RESET ALL</button></div></div>'+
+    '<div class="card"><div class="ct">SYSTEM LOG</div>'+
+    (S.log.length===0?'<div style="color:var(--text2);font-size:11px">No entries yet.</div>':
+    S.log.slice(0,15).map(l=>'<div class="le '+l.t+'"><div style="font-family:\'Share Tech Mono\',monospace;font-size:8px;color:var(--text2)">'+l.t+'</div><div style="font-size:10px;color:var(--text)">'+l.m+'</div></div>').join(''))+'</div>';}
+
+// MOCK TEST (accessible from coach screen)
+function rTest(){
+  if(!testQs.length)testQs=genTestQs();
+  if(S.tDone){let c=0;testQs.forEach((q,i)=>{if(S.tAns[i]===q.a)c++;});const sc=Math.round(c/testQs.length*100);
+    return'<div class="card gl" style="text-align:center;padding:18px">'+
+      '<div style="font-family:\'Orbitron\',monospace;font-size:38px;font-weight:900;color:'+(sc>=70?'var(--green)':sc>=40?'var(--gold)':'var(--red)')+'">'+sc+'%</div>'+
+      '<div style="font-size:11px;color:var(--text2);margin:4px 0">'+c+'/'+testQs.length+' · AIR: '+S.vAIR+'</div>'+
+      '<button class="btn bc" style="margin-top:10px" onclick="S.tDone=false;S.tAns={};testQs=genTestQs();save();render()">NEW TEST</button></div>'+
+      '<div class="card"><div class="ct">REVIEW</div>'+testQs.map((q,i)=>'<div style="background:var(--bg2);border:1px solid var(--border2);border-radius:6px;padding:11px;margin-bottom:6px">'+
+        '<div style="font-size:8px;color:var(--text2);margin-bottom:5px">['+q.sub+'] '+q.chapter+'</div>'+
+        '<div style="font-size:12px;color:#e0eeff;margin-bottom:7px">'+q.q+'</div>'+
+        q.o.map((o,j)=>'<div class="qop '+(j===q.a?'cor':S.tAns[i]===j&&j!==q.a?'wrg':'')+'"><div style="width:16px;height:16px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0">'+String.fromCharCode(65+j)+'</div>'+o+(j===q.a?'<span style="margin-left:auto;font-size:9px;color:var(--green)">✓</span>':'')+(S.tAns[i]===j&&j!==q.a?'<span style="margin-left:auto;font-size:9px;color:var(--red)">✗</span>':'')+'</div>').join('')+'</div>').join('')+'</div>';}
+  return'<div class="card" style="border-color:rgba(255,215,0,.3);background:rgba(255,215,0,.03);margin-bottom:8px">'+
+    '<div class="ct">MOCK TEST ARENA</div><div style="font-size:11px;color:var(--text2)">'+testQs.length+' Qs · Ongoing chapters · Weak included</div>'+
+    '<div style="font-size:9px;color:var(--text2);margin-top:4px">'+[...new Set(testQs.map(q=>q.chapter))].join(', ')+'</div></div>'+
+    testQs.map((q,i)=>'<div style="background:var(--bg2);border:1px solid var(--border2);border-radius:6px;padding:11px;margin-bottom:6px">'+
+      '<div style="font-size:8px;color:var(--text2);margin-bottom:5px">['+q.sub+'] '+q.chapter+' Q'+(i+1)+'/'+testQs.length+'</div>'+
+      '<div style="font-size:12px;color:#e0eeff;margin-bottom:7px">'+q.q+'</div>'+
+      q.o.map((o,j)=>'<div class="qop '+(S.tAns[i]===j?'sel':'')+'" onclick="S.tAns['+i+']='+j+';render()"><div style="width:16px;height:16px;border-radius:50%;border:1px solid '+(S.tAns[i]===j?'var(--cyan)':'var(--border)')+';display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;color:'+(S.tAns[i]===j?'var(--cyan)':'var(--text2)')+'">'+String.fromCharCode(65+j)+'</div>'+o+'</div>').join('')+'</div>').join('')+
+    '<button class="btn bg bf" style="margin-bottom:12px" onclick="submitTest()">SUBMIT ⚡</button>';}
+
+function savePro(){const n=(document.getElementById('pn')||{}).value?.trim();const c=(document.getElementById('pc')||{}).value?.trim();const w=(document.getElementById('pw')||{}).value;const e=(document.getElementById('pe')||{}).value;const m=(document.getElementById('pm')||{}).value?.trim();const h=parseInt((document.getElementById('ph')||{}).value||S.studyHours);if(n)S.name=n;if(c)S.coaching=c;if(w)S.weakSubject=w;if(e)S.examDate=e;if(m)S.email=m;S.studyHours=h;S.vAIR=calcAIR();save();render();notify('SAVED','Profile updated.');}
+
+// INIT - wait for DOM + scripts to fully load
+window.addEventListener('load', function() {
+  initEmailJS();
+});
+genQuests();
+testQs=genTestQs();
+render();
+</script>
+</body>
+</html>
